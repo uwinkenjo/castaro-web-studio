@@ -1,0 +1,24 @@
+<!--
+  Castaro Web Studio
+  Copyright (C) 2026 Udo Winkenjohann
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#232629"/>
+
+  <path
+    d="M 42 18 C 28 18, 20 28, 20 38 C 20 48, 28 58, 42 58"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="7"
+    stroke-linecap="round"
+  />
+
+  <line x1="24" y1="24" x2="24" y2="52" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.35"/>
+  <line x1="33" y1="24" x2="33" y2="52" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.35"/>
+  <line x1="42" y1="24" x2="42" y2="52" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.35"/>
+
+  <rect x="21.5" y="34" width="5" height="8" rx="1.5" fill="#F06529"/>
+  <rect x="30.5" y="27" width="5" height="8" rx="1.5" fill="#FFC107"/>
+  <rect x="39.5" y="40" width="5" height="8" rx="1.5" fill="#4FC3F7"/>
+</svg>

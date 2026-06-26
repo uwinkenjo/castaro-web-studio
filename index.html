@@ -1,0 +1,1357 @@
+<!--
+  Castaro Web Studio
+
+  Copyright (C) 2026 Udo Winkenjohann
+
+  This file is part of Castaro Web Studio.
+
+  Castaro Web Studio is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  Castaro Web Studio is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with Castaro Web Studio.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Castaro Web Studio</title>
+    <link rel="icon" type="image/svg+xml" href="resources/favicon.svg">
+    <link rel="stylesheet" href="styles.css?v=bc22">
+    <link rel="stylesheet" href="styles-mixer-pro.css?v=8" id="mixer-pro-theme">
+</head>
+<body>
+    <div id="setup-wizard" class="setup-wizard" hidden aria-hidden="true">
+        <div class="setup-wizard-shell">
+            <div class="setup-wizard-logo logo-section">
+                <img
+                    src="resources/castaro-site-logo.png?v=1"
+                    alt="Castaro Web Studio"
+                    class="logo-image logo-image-classic"
+                    width="412"
+                    height="124"
+                    decoding="async"
+                >
+                <div class="logo-pro-layout" aria-hidden="false">
+                    <div class="logo-icon-slot">
+                        <img
+                            src="resources/castaro-icon-light.svg?v=1"
+                            alt=""
+                            class="logo-icon"
+                            width="120"
+                            height="120"
+                            decoding="async"
+                        >
+                    </div>
+                    <img
+                        src="resources/castaro-wordmark-light.png?v=1"
+                        alt="Castaro Web Studio"
+                        class="logo-wordmark"
+                        width="280"
+                        height="105"
+                        decoding="async"
+                    >
+                </div>
+            </div>
+            <div class="setup-wizard-panel">
+                <h1 class="setup-wizard-title">Initial Setup</h1>
+                <p class="setup-wizard-lead">
+                    Welcome to Castaro Web Studio. Enter your MySQL database credentials below.
+                    The system will test the connection, create the database, and set up the required tables.
+                </p>
+                <form id="setup-wizard-form" class="setup-wizard-form" autocomplete="off" novalidate>
+                    <label class="setup-field">
+                        <span>Host</span>
+                        <input type="text" id="setup-db-host" name="host" value="localhost" required maxlength="255">
+                    </label>
+                    <label class="setup-field">
+                        <span>Database name</span>
+                        <input type="text" id="setup-db-name" name="database" value="webstudio" required maxlength="64" pattern="[A-Za-z0-9_]+">
+                    </label>
+                    <label class="setup-field">
+                        <span>User</span>
+                        <input type="text" id="setup-db-user" name="user" value="root" required maxlength="64" autocomplete="username">
+                    </label>
+                    <label class="setup-field">
+                        <span>Password</span>
+                        <input type="password" id="setup-db-password" name="password" maxlength="255" autocomplete="new-password">
+                    </label>
+                    <p id="setup-wizard-error" class="setup-wizard-error" role="alert" hidden></p>
+                    <div class="setup-wizard-actions">
+                        <button type="submit" class="scan-btn setup-wizard-submit" id="setup-wizard-submit">
+                            Test connection and set up
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-root" class="container">
+        <div class="mixer-container">
+            <div class="mixer-header">
+                <div class="logo-section">
+                    <img
+                        src="resources/castaro-site-logo.png?v=1"
+                        alt="Castaro Web Studio"
+                        class="logo-image logo-image-classic"
+                        width="412"
+                        height="124"
+                        decoding="async"
+                    >
+                    <div class="logo-pro-layout" aria-hidden="false">
+                        <div class="logo-icon-slot">
+                            <img
+                                src="resources/castaro-icon-light.svg?v=1"
+                                alt=""
+                                class="logo-icon"
+                                width="120"
+                                height="120"
+                                decoding="async"
+                            >
+                        </div>
+                        <img
+                            src="resources/castaro-wordmark-light.png?v=1"
+                            alt="Castaro Web Studio"
+                            class="logo-wordmark"
+                            width="280"
+                            height="105"
+                            decoding="async"
+                        >
+                    </div>
+                </div>
+                <div class="status-section">
+                    <div class="on-air">On Air</div>
+                    <div class="clock" id="clock">00:00:00</div>
+                    </div>
+                </div>
+            
+            <div class="mixer-content">
+                <div class="level-meters">
+                    <div class="meter-panel">
+                        <div class="meter-column" id="meter-left">
+                            <!-- 6 red LEDs at top (level 14–19) -->
+                            <div class="led-led led-red" data-level="19"></div>
+                            <div class="led-led led-red" data-level="18"></div>
+                            <div class="led-led led-red" data-level="17"></div>
+                            <div class="led-led led-red" data-level="16"></div>
+                            <div class="led-led led-red" data-level="15"></div>
+                            <div class="led-led led-red" data-level="14"></div>
+                            <!-- 2 yellow LEDs (level 12–13) -->
+                            <div class="led-led led-yellow" data-level="13"></div>
+                            <div class="led-led led-yellow" data-level="12"></div>
+                            <!-- 12 green LEDs at bottom (level 0–11) -->
+                            <div class="led-led led-green" data-level="11"></div>
+                            <div class="led-led led-green" data-level="10"></div>
+                            <div class="led-led led-green" data-level="9"></div>
+                            <div class="led-led led-green" data-level="8"></div>
+                            <div class="led-led led-green" data-level="7"></div>
+                            <div class="led-led led-green" data-level="6"></div>
+                            <div class="led-led led-green" data-level="5"></div>
+                            <div class="led-led led-green" data-level="4"></div>
+                            <div class="led-led led-green" data-level="3"></div>
+                            <div class="led-led led-green" data-level="2"></div>
+                            <div class="led-led led-green" data-level="1"></div>
+                            <div class="led-led led-green" data-level="0"></div>
+                        </div>
+                        <div class="meter-column" id="meter-right">
+                            <!-- 6 red LEDs at top (level 14–19) -->
+                            <div class="led-led led-red" data-level="19"></div>
+                            <div class="led-led led-red" data-level="18"></div>
+                            <div class="led-led led-red" data-level="17"></div>
+                            <div class="led-led led-red" data-level="16"></div>
+                            <div class="led-led led-red" data-level="15"></div>
+                            <div class="led-led led-red" data-level="14"></div>
+                            <!-- 2 yellow LEDs (level 12–13) -->
+                            <div class="led-led led-yellow" data-level="13"></div>
+                            <div class="led-led led-yellow" data-level="12"></div>
+                            <!-- 12 green LEDs at bottom (level 0–11) -->
+                            <div class="led-led led-green" data-level="11"></div>
+                            <div class="led-led led-green" data-level="10"></div>
+                            <div class="led-led led-green" data-level="9"></div>
+                            <div class="led-led led-green" data-level="8"></div>
+                            <div class="led-led led-green" data-level="7"></div>
+                            <div class="led-led led-green" data-level="6"></div>
+                            <div class="led-led led-green" data-level="5"></div>
+                            <div class="led-led led-green" data-level="4"></div>
+                            <div class="led-led led-green" data-level="3"></div>
+                            <div class="led-led led-green" data-level="2"></div>
+                            <div class="led-led led-green" data-level="1"></div>
+                            <div class="led-led led-green" data-level="0"></div>
+                        </div>
+                    </div>
+                    <div class="meter-label">Output Level</div>
+                    <div class="control-buttons">
+                        <button class="control-btn" id="btn-musicscan" title="Musicscan">
+                            <span class="btn-icon">🎵</span>
+                        </button>
+                        <button class="control-btn" id="btn-playlist" title="Playlist">
+                            <span class="btn-icon">📋</span>
+                        </button>
+                        <button class="control-btn" id="btn-broadcast-clock" data-open-overlay="broadcast-clock-overlay" title="Broadcast Clock" onclick="location.hash='broadcast-clock-overlay'; const o=document.getElementById('broadcast-clock-overlay'); if(o){o.style.display='flex'; o.hidden=false; o.setAttribute('aria-hidden','false');} document.body.classList.add('bc-open'); if(window.openBroadcastClockEditor){window.openBroadcastClockEditor();}">
+                            <span class="btn-icon">🕐</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mixer-main">
+                    <div class="current-bc-bar" aria-label="Current Broadcast Clock">
+                        <div class="current-bc-title">
+                            <span class="current-bc-label">Current Broadcast Clock:</span>
+                            <strong id="current-broadcast-clock-name">-</strong>
+                        </div>
+                        <div class="current-bc-actions">
+                            <span id="mixer-create-ai-content-error" class="mixer-create-ai-error" aria-live="polite"></span>
+                            <label class="current-bc-create-ai-label">
+                                <input type="checkbox" id="mixer-create-ai-content-checkbox">
+                                <span>Create AI Content</span>
+                            </label>
+                            <button class="control-btn current-bc-control-btn" id="btn-current-bc-play" title="Play Broadcast Clock">
+                                <span class="btn-icon">▶</span>
+                            </button>
+                            <button class="control-btn current-bc-control-btn" id="btn-current-bc-stop" title="Stop Broadcast Clock">
+                                <span class="btn-icon">■</span>
+                            </button>
+                            <button class="control-btn current-bc-control-btn" id="btn-current-bc-delete-last-played" title="Delete 'LastPlayed'">
+                                <span class="btn-icon"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                <div class="bc-lock-host" id="bc-lock-host-channels">
+                    <div class="bc-lock-shield" id="bc-lock-shield-channels" aria-hidden="true" title="Controlled by broadcast clock">
+                        <div class="bc-lock-hint" role="status">
+                            <svg class="bc-lock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                                <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                                <circle cx="12" cy="16" r="1.25" fill="currentColor"/>
+                            </svg>
+                            <span class="bc-lock-label">Controlled by broadcast clock</span>
+                        </div>
+                    </div>
+                <div class="channels">
+                    <!-- 7 Audio-Regler -->
+                    <div class="channel" data-channel="0" draggable="false">
+                        <div class="fader-container">
+                            <div class="fader-track" style="border-color: #008080;">
+                                <div class="fader-slider" id="fader-0" style="bottom: 70%;"></div>
+                            </div>
+                        </div>
+                        <div class="channel-controls">
+                            <div class="status-box empty" id="status-0"></div>
+                            <div class="time-display">
+                                <div class="current-time" id="time-current-0">00:00:00</div>
+                                <div class="remaining-time" id="time-remaining-0">00:00:00</div>
+                            </div>
+                            <div class="channel-label" id="label-0">CD 1</div>
+                            <button class="play-button" id="play-0">Play</button>
+                            <div class="cue-container">
+                                <input type="range" class="cue-knob" id="cue-0" min="0" max="100" value="70">
+                                <div class="cue-label">Cue</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="channel" data-channel="1" draggable="false">
+                        <div class="fader-container">
+                            <div class="fader-track" style="border-color: #008080;">
+                                <div class="fader-slider" id="fader-1" style="bottom: 70%;"></div>
+                            </div>
+                        </div>
+                        <div class="channel-controls">
+                            <div class="status-box empty" id="status-1"></div>
+                            <div class="time-display">
+                                <div class="current-time" id="time-current-1">00:00:00</div>
+                                <div class="remaining-time" id="time-remaining-1">00:00:00</div>
+                            </div>
+                            <div class="channel-label" id="label-1">CD 2</div>
+                            <button class="play-button" id="play-1">Play</button>
+                            <div class="cue-container">
+                                <input type="range" class="cue-knob" id="cue-1" min="0" max="100" value="70">
+                                <div class="cue-label">Cue</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="channel" data-channel="2" draggable="false">
+                        <div class="fader-container">
+                            <div class="fader-track" style="border-color: #8B4513;">
+                                <div class="fader-slider" id="fader-2" style="bottom: 70%;"></div>
+                            </div>
+                        </div>
+                        <div class="channel-controls">
+                            <div class="status-box empty" id="status-2"></div>
+                            <div class="time-display">
+                                <div class="current-time" id="time-current-2">00:00:00</div>
+                                <div class="remaining-time" id="time-remaining-2">00:00:00</div>
+                            </div>
+                            <div class="channel-label" id="label-2">Tape1</div>
+                            <button class="play-button" id="play-2">Play</button>
+                            <div class="cue-container">
+                                <input type="range" class="cue-knob" id="cue-2" min="0" max="100" value="70">
+                                <div class="cue-label">Cue</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="channel" data-channel="3" draggable="false">
+                        <div class="fader-container">
+                            <div class="fader-track" style="border-color: #8B4513;">
+                                <div class="fader-slider" id="fader-3" style="bottom: 70%;"></div>
+                            </div>
+                        </div>
+                        <div class="channel-controls">
+                            <div class="status-box empty" id="status-3"></div>
+                            <div class="time-display">
+                                <div class="current-time" id="time-current-3">00:00:00</div>
+                                <div class="remaining-time" id="time-remaining-3">00:00:00</div>
+                            </div>
+                            <div class="channel-label" id="label-3">Tape2</div>
+                            <button class="play-button" id="play-3">Play</button>
+                            <div class="cue-container">
+                                <input type="range" class="cue-knob" id="cue-3" min="0" max="100" value="70">
+                                <div class="cue-label">Cue</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="channel" data-channel="4" draggable="false">
+                        <div class="fader-container">
+                            <div class="fader-track" style="border-color: #0000FF;">
+                                <div class="fader-slider" id="fader-4" style="bottom: 70%;"></div>
+                            </div>
+                        </div>
+                        <div class="channel-controls">
+                            <div class="status-box empty" id="status-4"></div>
+                            <div class="time-display">
+                                <div class="current-time" id="time-current-4">00:00:00</div>
+                                <div class="remaining-time" id="time-remaining-4">00:00:00</div>
+                            </div>
+                            <div class="channel-label" id="label-4">Jingle 1</div>
+                            <button class="play-button" id="play-4">Play</button>
+                            <div class="cue-container">
+                                <input type="range" class="cue-knob" id="cue-4" min="0" max="100" value="70">
+                                <div class="cue-label">Cue</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="channel" data-channel="5" draggable="false">
+                        <div class="fader-container">
+                            <div class="fader-track" style="border-color: #0000FF;">
+                                <div class="fader-slider" id="fader-5" style="bottom: 70%;"></div>
+                            </div>
+                        </div>
+                        <div class="channel-controls">
+                            <div class="status-box empty" id="status-5"></div>
+                            <div class="time-display">
+                                <div class="current-time" id="time-current-5">00:00:00</div>
+                                <div class="remaining-time" id="time-remaining-5">00:00:00</div>
+                            </div>
+                            <div class="channel-label" id="label-5">Jingle 2</div>
+                            <button class="play-button" id="play-5">Play</button>
+                            <div class="cue-container">
+                                <input type="range" class="cue-knob" id="cue-5" min="0" max="100" value="70">
+                                <div class="cue-label">Cue</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="channel" data-channel="6" draggable="false">
+                        <div class="fader-container">
+                            <div class="fader-track" style="border-color: #0000FF;">
+                                <div class="fader-slider" id="fader-6" style="bottom: 70%;"></div>
+                            </div>
+                        </div>
+                        <div class="channel-controls">
+                            <div class="status-box empty" id="status-6"></div>
+                            <div class="time-display">
+                                <div class="current-time" id="time-current-6">00:00:00</div>
+                                <div class="remaining-time" id="time-remaining-6">00:00:00</div>
+                            </div>
+                            <div class="channel-label" id="label-6">Jingle 3</div>
+                            <button class="play-button" id="play-6">Play</button>
+                            <div class="cue-container">
+                                <input type="range" class="cue-knob" id="cue-6" min="0" max="100" value="70">
+                                <div class="cue-label">Cue</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Microphone fader -->
+                    <div class="channel mic-channel" data-channel="7" draggable="false">
+                        <div class="fader-container">
+                            <div class="fader-track" style="border-color: #FF0000;">
+                                <div class="fader-slider" id="fader-7" style="bottom: 70%;"></div>
+                            </div>
+                        </div>
+                        <div class="channel-controls">
+                            <div class="status-box" id="status-7" style="background-color: #0000FF;">
+                                <span id="mic-status-text">Microphone is off</span>
+                            </div>
+                            <div class="mic-input-select">
+                                <label class="mic-input-label" for="mic-input-device">Input</label>
+                                <select id="mic-input-device" aria-label="Audio input" title="Micro/F8 opens input. Program mix (incl. mic) goes to Radiosound via MixerAPI.getMasterMixStream(). Use General Settings mix-minus to keep mic off the browser monitor and avoid feedback loops.">
+                                    <option value="">Default input</option>
+                                </select>
+                            </div>
+                            <div class="channel-label" id="label-7">Microphone</div>
+                            <button class="play-button" id="play-7">Micro</button>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <div class="audio-list-container">
+            <div class="bc-lock-shield" id="bc-lock-shield-library" aria-hidden="true" title="Controlled by broadcast clock">
+                <div class="bc-lock-hint" role="status">
+                    <svg class="bc-lock-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/>
+                        <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+                        <circle cx="12" cy="16" r="1.25" fill="currentColor"/>
+                    </svg>
+                    <span class="bc-lock-label">Controlled by broadcast clock</span>
+                </div>
+            </div>
+            <h2>Live Settings</h2>
+            <div class="folder-buttons">
+                <button class="folder-btn active" data-folder="Music">Music</button>
+                <button class="folder-btn" data-folder="Jingles">Jingles</button>
+                <button class="folder-btn" data-folder="Files">Files</button>
+                <button class="folder-btn" data-folder="Mods">Mods</button>
+                <button class="folder-btn" data-folder="News">News</button>
+                <button class="folder-btn" data-folder="AdHoc">AdHoc</button>
+                <button class="folder-btn" data-folder="Beds">Beds</button>
+                <button class="folder-btn" id="btn-live-settings-clock" type="button" onclick="if(window.openLiveSettingsClockList){window.openLiveSettingsClockList();}">Clock</button>
+            </div>
+            <div class="search-container">
+                <div class="search-input-wrapper">
+                    <input type="text" class="search-input" id="audio-search" placeholder="Search...">
+                    <span class="search-icon">🔍</span>
+                </div>
+                <button class="search-reset-btn" id="search-reset" title="Reset search">Reset</button>
+            </div>
+            <ul class="audio-list" id="audio-list">
+                <!-- Populated dynamically -->
+            </ul>
+        </div>
+    </div>
+    
+    <div id="audio-settings-overlay" class="overlay" aria-hidden="true" hidden style="display: none;">
+        <div class="overlay-content audio-settings-content">
+            <div class="overlay-header bc-shell-header">
+                <h2 id="audio-settings-title">Audio Settings</h2>
+                <button class="overlay-close" id="audio-settings-close" aria-label="Close">×</button>
+            </div>
+            <div class="overlay-body audio-settings-body">
+                <p class="audio-settings-file" id="audio-settings-file"></p>
+                <div class="bc-form-grid audio-settings-grid">
+                    <label class="bc-field" id="audio-settings-music-type-field">
+                        <span>Music Type</span>
+                        <select id="audio-settings-music-type"></select>
+                    </label>
+                    <label class="bc-field" id="audio-settings-music-category-field">
+                        <span>Music Category</span>
+                        <select id="audio-settings-music-category"></select>
+                    </label>
+                    <label class="bc-field" id="audio-settings-music-speed-field">
+                        <span>Music Speed</span>
+                        <select id="audio-settings-music-speed"></select>
+                    </label>
+                    <label class="bc-field" id="audio-settings-jingles-type-field">
+                        <span>Jingles Type</span>
+                        <select id="audio-settings-jingles-type"></select>
+                    </label>
+                    <label class="bc-field" id="audio-settings-jingles-speed-field">
+                        <span>Jingles Speed</span>
+                        <select id="audio-settings-jingles-speed"></select>
+                    </label>
+                    <label class="bc-field">
+                        <span>Fade</span>
+                        <select id="audio-settings-fade">
+                            <option value="fast">fast</option>
+                            <option value="slow">slow</option>
+                            <option value="slowfadeout">SlowFadeOut</option>
+                            <option value="abrupt">abrupt</option>
+                        </select>
+                    </label>
+                    <div class="bc-field audio-settings-fade-preview-field" id="audio-settings-fade-preview-field">
+                        <span>Test fade</span>
+                        <div class="audio-settings-fade-preview-actions">
+                            <button class="scan-btn audio-settings-fade-preview-btn" type="button" data-fade-preview-tail="13">Last 13 seconds</button>
+                            <button class="scan-btn audio-settings-fade-preview-btn" type="button" data-fade-preview-tail="10">Last 10 seconds</button>
+                            <button class="scan-btn audio-settings-fade-preview-btn" type="button" data-fade-preview-tail="5">Last 5 seconds</button>
+                        </div>
+                        <p class="audio-settings-preview-status" id="audio-settings-fade-preview-status" aria-live="polite"></p>
+                    </div>
+                </div>
+                <div class="bc-inline-actions">
+                    <button class="scan-btn" id="audio-settings-save">Save</button>
+                    <button class="scan-btn scan-btn-stop" id="audio-settings-cancel">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Musicscan Overlay -->
+    <div id="musicscan-overlay" class="overlay" aria-hidden="true" hidden style="display: none;">
+        <div class="overlay-content">
+            <div class="overlay-header bc-shell-header">
+                <h2>Audio Scan</h2>
+                <button class="overlay-close" id="musicscan-close" aria-label="Close">×</button>
+            </div>
+            <hr class="scan-divider">
+            <div class="overlay-body">
+                <div class="scan-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Not scanned:</span>
+                        <span class="stat-value" id="stat-not-scanned">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Deleted:</span>
+                        <span class="stat-value" id="stat-deleted">-</span>
+                    </div>
+                </div>
+                <div class="scan-progress" id="scan-progress" style="display: none;">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text" id="progress-text">0%</div>
+                    <div class="progress-current" id="progress-current"></div>
+                </div>
+                <div class="scan-selection">
+                    <span class="scan-selection-label">Selection</span>
+                    <label class="scan-selection-option">
+                        <input type="radio" id="scan-selection-music" name="scan-selection" value="Music" checked>
+                        Music
+                    </label>
+                    <label class="scan-selection-option">
+                        <input type="radio" id="scan-selection-jingles" name="scan-selection" value="Jingles">
+                        Jingles
+                    </label>
+                </div>
+                <div class="scan-buttons">
+                    <button class="scan-btn" id="btn-start-scan">Start Scan</button>
+                    <button class="scan-btn scan-btn-stop" id="btn-stop-scan" style="display: none;">Stop scan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Missing Overlay -->
+    <div id="delete-missing-overlay" class="overlay" aria-hidden="true" hidden style="display: none;">
+        <div class="overlay-content">
+            <div class="overlay-header bc-shell-header">
+                <h2>Delete missing Audio from database?</h2>
+                <button class="overlay-close" id="delete-missing-close" aria-label="Close">×</button>
+            </div>
+            <div class="overlay-body">
+                <p class="confirm-text">Some files are missing from the folder but still exist in the database.</p>
+                <div class="confirm-buttons">
+                    <button class="scan-btn" id="delete-missing-yes">Yes</button>
+                    <button class="scan-btn scan-btn-stop" id="delete-missing-no">No</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Castaro Web Studio -->
+    <div id="about-castaro-overlay" class="overlay" aria-hidden="true" hidden style="display: none;">
+        <div class="overlay-content about-castaro-content">
+            <div class="overlay-header bc-shell-header">
+                <h2>About Castaro Web Studio</h2>
+                <button class="overlay-close" id="about-castaro-close" type="button" aria-label="Close">×</button>
+            </div>
+            <div class="overlay-body about-castaro-body">
+                <p class="about-castaro-version"><strong>Version</strong> <span id="about-castaro-version">0.1</span></p>
+                <p>Copyright © 2026 Udo Winkenjohann</p>
+                <p>Castaro Web Studio is free and open-source software.</p>
+                <p>
+                    You may redistribute and/or modify this program under the terms of the
+                    <strong>GNU General Public License version 3</strong> (or, at your option, any later version).
+                </p>
+                <p>
+                    This program is distributed in the hope that it will be useful, but
+                    <strong>without any warranty</strong>; without even the implied warranty of
+                    merchantability or fitness for a particular purpose.
+                </p>
+                <p>
+                    See the <a href="LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a> file in the project root for the full license text.
+                </p>
+                <div class="confirm-buttons">
+                    <button class="scan-btn" id="about-castaro-ok" type="button">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Broadcast Clock Overlay -->
+    <div id="broadcast-clock-overlay" class="overlay" aria-hidden="true">
+        <div class="overlay-content broadcast-clock-content">
+            <div class="overlay-header bc-shell-header">
+                <div>
+                    <p class="bc-kicker">Automation &amp; Program Flow</p>
+                    <h2>Automation Setup</h2>
+                </div>
+                <button class="overlay-close" id="broadcast-clock-close" aria-label="Close" onclick="const o=document.getElementById('broadcast-clock-overlay'); if(o){o.style.display='none'; o.hidden=true; o.setAttribute('aria-hidden','true');} location.hash=''; document.body.classList.remove('bc-open');">×</button>
+            </div>
+            <div class="overlay-body">
+                <div class="bc-shell">
+                    <nav class="bc-topnav" aria-label="Broadcast Clock sections">
+                        <button class="bc-tab is-active" data-bc-view="overview">Overview</button>
+                        <button class="bc-tab" data-bc-view="clocks">Broadcast Clocks</button>
+                        <button class="bc-tab" data-bc-view="items">Clock Details</button>
+                        <button class="bc-tab" data-bc-view="settings">General Settings</button>
+                    </nav>
+
+                    <section class="bc-view is-active" data-bc-view-panel="overview">
+                        <div class="bc-overview-grid">
+                            <article class="bc-hero-card">
+                                <div class="bc-hero-copy">
+                                    <p class="bc-eyebrow">Current Clock</p>
+                                    <h3 id="bc-current-clock-title">No clock selected</h3>
+                                    <p id="bc-current-clock-meta">The automatic assignment will be implemented later. This preview remains a placeholder.</p>
+                                </div>
+                                <div class="bc-current-placeholder">
+                                    <span class="bc-current-day">Weekday</span>
+                                    <strong class="bc-current-hour">10 a.m.</strong>
+                                    <span class="bc-current-state">Placeholder</span>
+                                </div>
+                            </article>
+
+                            <article class="bc-overview-card">
+                                <div class="bc-section-head">
+                                    <div>
+                                        <p class="bc-eyebrow">General Settings</p>
+                                        <h3>Configuration Areas</h3>
+                                    </div>
+                                    <span class="bc-section-note">Open as overlay</span>
+                                </div>
+
+                                <div class="bc-overview-links">
+                                    <button class="bc-link-card bc-open-view" data-target-view="settings">
+                                        <span class="bc-link-title">General Settings</span>
+                                        <span class="bc-link-desc">Configure runtime defaults for transitions and TOTP start.</span>
+                                    </button>
+                                    <button class="bc-link-card bc-open-view" data-target-view="clocks">
+                                        <span class="bc-link-title">Broadcast Clocks</span>
+                                        <span class="bc-link-desc">Create, edit, select and delete program clocks.</span>
+                                    </button>
+                                    <button class="bc-link-card bc-open-view" data-target-view="items">
+                                        <span class="bc-link-title">Single Broadcast Clock Configuration</span>
+                                        <span class="bc-link-desc">Edit the minute-by-minute content of a selected clock.</span>
+                                    </button>
+                                    <button class="bc-link-card bc-open-list" data-group="music_speed" data-title="Music Speed" data-default="true">
+                                        <span class="bc-link-title">Music Speed</span>
+                                        <span class="bc-link-desc">Configure all speed keys for music rotation.</span>
+                                    </button>
+                                    <button class="bc-link-card bc-open-list" data-group="music_type" data-title="Music Type" data-default="true">
+                                        <span class="bc-link-title">Music Type</span>
+                                        <span class="bc-link-desc">Maintain the available music types.</span>
+                                    </button>
+                                    <button class="bc-link-card bc-open-list" data-group="music_category" data-title="Music Category" data-default="true">
+                                        <span class="bc-link-title">Music Category</span>
+                                        <span class="bc-link-desc">Define the selectable music categories.</span>
+                                    </button>
+                                    <button class="bc-link-card bc-open-list" data-group="jingles_speed" data-title="Jingles Speed" data-default="true">
+                                        <span class="bc-link-title">Jingles Speed</span>
+                                        <span class="bc-link-desc">Configure all speed keys for jingles.</span>
+                                    </button>
+                                    <button class="bc-link-card bc-open-list" data-group="jingles_type" data-title="Jingles Type" data-default="true">
+                                        <span class="bc-link-title">Jingles Type</span>
+                                        <span class="bc-link-desc">Maintain the available jingle types.</span>
+                                    </button>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <section class="bc-view" data-bc-view-panel="settings">
+                        <div class="bc-view-grid">
+                            <article class="bc-pane bc-pane-editor">
+                                <div class="bc-section-head">
+                                    <div>
+                                        <p class="bc-eyebrow">General Settings</p>
+                                        <h3>Runtime Defaults</h3>
+                                    </div>
+                                </div>
+                                <div class="bc-form-grid">
+                                    <label class="bc-field bc-field-full">
+                                        <span>Station Name</span>
+                                        <input type="text" id="bc-setting-station-name" maxlength="200" autocomplete="off" placeholder="Shown on /nowplaying when no music is playing">
+                                    </label>
+                                    <label class="bc-field">
+                                        <span>Crossfade after fast ending (in seconds)</span>
+                                        <input type="number" id="bc-setting-fast-crossfade" min="0" max="60" step="0.1" value="1.5">
+                                    </label>
+                                    <label class="bc-field">
+                                        <span>Broadcast Clock Start before TOTP (in seconds)</span>
+                                        <input type="number" id="bc-setting-totp-start-before" min="0" max="600" step="0.1" value="3">
+                                    </label>
+                                    <label class="bc-field">
+                                        <span>Length of TOTP Fade (in seconds)</span>
+                                        <input type="number" id="bc-setting-totp-fade-length" min="1" max="120" step="0.1" value="10">
+                                    </label>
+                                    <label class="bc-field">
+                                        <span>Start at x Seconds after TOTP Fade Start</span>
+                                        <input type="number" id="bc-setting-totp-new-clock-offset" min="0" max="120" step="0.1" value="4">
+                                    </label>
+                                    <p class="bc-field-note bc-field-full">TOTP fade: outgoing track fade-out starts that many seconds before the top of the hour, as set in “Length of TOTP Fade”. The new broadcast clock starts x seconds after fade start and fades in while the old track is still fading out (overlap).</p>
+                                    <div class="bc-field bc-field-full" id="bc-music-playing-lock-shell">
+                                        <span class="bc-field-label-span">Music locked from Playing (in minutes)</span>
+                                        <p class="bc-field-note">Separate lockout per music category. Select category, set minutes, then Save — all categories are saved at once.</p>
+                                        <div class="bc-form-grid">
+                                            <label class="bc-field">
+                                                <span>Music Category</span>
+                                                <select id="bc-music-lock-category-select"></select>
+                                            </label>
+                                            <label class="bc-field">
+                                                <span>Locked after play (minutes)</span>
+                                                <input type="number" id="bc-music-lock-category-minutes" min="0" max="1440" step="1" value="0">
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <label class="bc-field">
+                                        <span>Jingles locked from Playing (in minutes)</span>
+                                        <input type="number" id="bc-setting-jingles-locked-minutes" min="0" max="1440" step="1" value="0">
+                                    </label>
+                                    <label class="bc-check-card bc-field-full" for="bc-setting-full-power-auto">
+                                        <input type="checkbox" id="bc-setting-full-power-auto">
+                                        <span>Full power when playing in automatic mode</span>
+                                    </label>
+                                    <label class="bc-check-card bc-field-full" for="bc-setting-music-logging">
+                                        <input type="checkbox" id="bc-setting-music-logging">
+                                        <span>Enable Music Logging</span>
+                                    </label>
+                                    <label class="bc-check-card bc-field-full" for="bc-setting-mic-mix-minus">
+                                        <input type="checkbox" id="bc-setting-mic-mix-minus" checked>
+                                        <span>Microphone mix-minus on local monitor (recommended with Radiosound plugin)</span>
+                                    </label>
+                                    <label class="bc-check-card bc-field-full" for="bc-setting-browser-monitor-muted">
+                                        <input type="checkbox" id="bc-setting-browser-monitor-muted">
+                                        <span>Mute browser local monitor (monitor only via Radiosound / external output)</span>
+                                    </label>
+                                    <label class="bc-check-card bc-field-full" for="bc-setting-mic-echo-cancellation">
+                                        <input type="checkbox" id="bc-setting-mic-echo-cancellation">
+                                        <span>Microphone echo cancellation (try if feedback persists; may affect voice quality)</span>
+                                    </label>
+                                    <label class="bc-check-card bc-field-full" for="bc-setting-create-ai-content">
+                                        <input type="checkbox" id="bc-setting-create-ai-content">
+                                        <span>Create AI Content</span>
+                                    </label>
+                                    <label class="bc-field bc-field-full">
+                                        <span>ChatGPT Model</span>
+                                        <select id="bc-setting-chatgpt-model"></select>
+                                    </label>
+                                    <label class="bc-field bc-field-full">
+                                        <span>ChatGPT Key</span>
+                                        <input type="text" id="bc-setting-chatgpt-key" autocomplete="off">
+                                    </label>
+                                    <label class="bc-field bc-field-full">
+                                        <span>DeepSeek Model</span>
+                                        <select id="bc-setting-deepseek-model"></select>
+                                    </label>
+                                    <label class="bc-field bc-field-full">
+                                        <span>DeepSeek API Key</span>
+                                        <input type="text" id="bc-setting-deepseek-key" autocomplete="off">
+                                    </label>
+                                    <label class="bc-field bc-field-full">
+                                        <span>ElevenLabs Key</span>
+                                        <input type="text" id="bc-setting-elevenlabs-key" autocomplete="off">
+                                    </label>
+                                </div>
+                                <div class="bc-inline-actions">
+                                    <button class="scan-btn" id="bc-settings-save">Save</button>
+                                </div>
+                                <div class="bc-about-link-wrap">
+                                    <button type="button" class="bc-about-link" id="bc-about-open">About Castaro Web Studio</button>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <section class="bc-view" data-bc-view-panel="clocks">
+                        <div class="bc-view-grid">
+                            <article class="bc-pane bc-pane-list">
+                                <div class="bc-section-head">
+                                    <div>
+                                        <p class="bc-eyebrow">Broadcast Clocks</p>
+                                        <h3>Available Program Clocks</h3>
+                                    </div>
+                                    <div class="bc-inline-actions">
+                                        <button class="scan-btn" id="bc-clock-new">New</button>
+                                        <button class="scan-btn" id="bc-clock-import">Import</button>
+                                        <input type="file" id="bc-clock-import-file" accept=".json,application/json" hidden>
+                                    </div>
+                                </div>
+                                <div class="bc-list-shell" id="bc-clock-list"></div>
+                            </article>
+
+                            <article class="bc-pane bc-pane-editor">
+                                <div class="bc-section-head">
+                                    <div>
+                                        <p class="bc-eyebrow">Selected Clock</p>
+                                        <h3 id="bc-clock-editor-title">Create or edit a clock</h3>
+                                    </div>
+                                </div>
+                                <div class="bc-form-grid">
+                                    <label class="bc-field">
+                                        <span>Name</span>
+                                        <input type="text" id="bc-clock-name">
+                                    </label>
+                                    <label class="bc-field">
+                                        <span>Hour</span>
+                                        <select id="bc-clock-hour"></select>
+                                    </label>
+                                    <label class="bc-field">
+                                        <span>Date</span>
+                                        <input type="date" id="bc-clock-date">
+                                    </label>
+                                    <label class="bc-field">
+                                        <span>Type</span>
+                                        <select id="bc-clock-type"></select>
+                                    </label>
+                                    <label class="bc-check-card" for="bc-clock-standard">
+                                        <input type="checkbox" id="bc-clock-standard">
+                                        <span>Standard</span>
+                                    </label>
+                                    <label class="bc-check-card" for="bc-clock-jingle-between-music">
+                                        <input type="checkbox" id="bc-clock-jingle-between-music">
+                                        <span>Jingle between 2 Music Elements</span>
+                                    </label>
+                                    <label class="bc-check-card" for="bc-clock-start-at-totp">
+                                        <input type="checkbox" id="bc-clock-start-at-totp">
+                                        <span>Start at TOTP</span>
+                                    </label>
+                                </div>
+                                <div class="bc-inline-actions">
+                                    <button class="scan-btn" id="bc-clock-save">Save</button>
+                                    <button class="scan-btn" id="bc-clock-copy">Copy</button>
+                                    <button class="scan-btn" id="bc-clock-export-action">Export</button>
+                                    <button class="scan-btn scan-btn-stop" id="bc-clock-delete">Delete</button>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <section class="bc-view" data-bc-view-panel="items">
+                        <div class="bc-view-grid bc-items-grid">
+                            <article class="bc-pane bc-pane-list">
+                                <div class="bc-section-head">
+                                    <div>
+                                        <p class="bc-eyebrow">Single Broadcast Clock Configuration</p>
+                                        <h3>Clock Items</h3>
+                                    </div>
+                                </div>
+                                <div class="bc-chip-row" id="bc-items-clock-switch"></div>
+                                <div class="bc-items-list-scroll">
+                                    <div class="bc-list-shell" id="bc-items-list"></div>
+                                </div>
+                            </article>
+
+                            <article class="bc-pane bc-pane-editor">
+                                <div class="bc-section-head">
+                                    <div>
+                                        <p class="bc-eyebrow">Selected Entry</p>
+                                        <h3 id="bc-item-editor-title">Create or edit an item</h3>
+                                        <p class="bc-card-meta" id="bc-items-target-clock"></p>
+                                    </div>
+                                    <div class="bc-head-new-actions">
+                                        <button class="scan-btn" id="bc-item-new">New Item</button>
+                                    </div>
+                                </div>
+                                <div class="bc-form-grid">
+                                    <label class="bc-field">
+                                        <span>Minute</span>
+                                        <input type="number" id="bc-item-minute" min="0" max="59" step="1">
+                                    </label>
+                                    <label class="bc-field">
+                                        <span>Name</span>
+                                        <input type="text" id="bc-item-name">
+                                    </label>
+                                    <label class="bc-field">
+                                        <span>Main Element</span>
+                                        <select id="bc-item-element"></select>
+                                    </label>
+                                    <label class="bc-field bc-hidden" id="bc-item-file-field">
+                                        <span>MP3 File</span>
+                                        <input type="text" id="bc-item-file-path" readonly>
+                                        <div class="bc-inline-actions">
+                                            <button type="button" class="scan-btn" id="bc-item-file-select">Select File</button>
+                                            <button type="button" class="scan-btn scan-btn-stop" id="bc-item-file-clear">Clear</button>
+                                        </div>
+                                    </label>
+                                    <label class="bc-field" id="bc-item-speed-field">
+                                        <span>Speed</span>
+                                        <select id="bc-item-speed"></select>
+                                    </label>
+                                    <label class="bc-field" id="bc-item-type-field">
+                                        <span>Music Type</span>
+                                        <select id="bc-item-type"></select>
+                                    </label>
+                                    <label class="bc-field" id="bc-item-category-field">
+                                        <span>Music Category</span>
+                                        <select id="bc-item-category"></select>
+                                    </label>
+                                </div>
+                                <div class="bc-form-grid bc-hidden" id="bc-item-ai-fields">
+                                    <fieldset class="bc-field bc-field-full" style="border:0;padding:0;margin:0">
+                                        <legend class="bc-field-label-span" style="padding:0;margin-bottom:8px;display:block;font-weight:inherit">AI provider</legend>
+                                        <div class="bc-inline-actions">
+                                            <label class="bc-check-card" style="gap:8px;margin-right:12px;">
+                                                <input type="radio" name="bc-item-ai-provider" value="chatgpt" checked>
+                                                <span>ChatGPT</span>
+                                            </label>
+                                            <label class="bc-check-card" style="gap:8px;">
+                                                <input type="radio" name="bc-item-ai-provider" value="deepseek">
+                                                <span>DeepSeek</span>
+                                            </label>
+                                        </div>
+                                    </fieldset>
+                                    <label class="bc-field bc-field-full">
+                                        <span>URL 1</span>
+                                        <input type="url" id="bc-item-ai-scrape-url-1" placeholder="https://www.n-tv.de/..." autocomplete="off">
+                                    </label>
+                                    <label class="bc-field bc-field-full">
+                                        <span>Scraped plain text 1</span>
+                                        <textarea id="bc-item-ai-scrape-text-1" rows="5" placeholder="Filled by Scrape Websites; you can edit."></textarea>
+                                    </label>
+                                    <label class="bc-field bc-field-full">
+                                        <span>URL 2</span>
+                                        <input type="url" id="bc-item-ai-scrape-url-2" placeholder="https://www.wetteronline.de/..." autocomplete="off">
+                                    </label>
+                                    <label class="bc-field bc-field-full">
+                                        <span>Scraped plain text 2</span>
+                                        <textarea id="bc-item-ai-scrape-text-2" rows="5" placeholder="Filled by Scrape Websites; you can edit."></textarea>
+                                    </label>
+                                    <label class="bc-field bc-field-full">
+                                        <span>URL 3</span>
+                                        <input type="url" id="bc-item-ai-scrape-url-3" placeholder="https://..." autocomplete="off">
+                                    </label>
+                                    <label class="bc-field bc-field-full">
+                                        <span>Scraped plain text 3</span>
+                                        <textarea id="bc-item-ai-scrape-text-3" rows="5" placeholder="Filled by Scrape Websites; you can edit."></textarea>
+                                    </label>
+                                    <label class="bc-field bc-field-full">
+                                        <span>Prompt</span>
+                                        <textarea id="bc-item-ai-prompt" rows="6"></textarea>
+                                    </label>
+                                    <label class="bc-field bc-field-full">
+                                        <span>Prompt Result</span>
+                                        <textarea id="bc-item-ai-prompt-result" rows="6"></textarea>
+                                    </label>
+                                    <label class="bc-field">
+                                        <span>Voice-ID</span>
+                                        <input type="text" id="bc-item-ai-voice-id">
+                                    </label>
+                                    <fieldset class="bc-field bc-field-full" style="border:0;padding:0;margin:0">
+                                        <legend class="bc-field-label-span" style="padding:0;margin-bottom:8px;display:block;font-weight:inherit">Speech tempo</legend>
+                                        <div class="bc-inline-actions" style="flex-wrap:wrap;gap:8px">
+                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-item-ai-tts-speed" value="0.7"><span>0.7 — Significantly slower</span></label>
+                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-item-ai-tts-speed" value="0.8"><span>0.8 — Slightly slower</span></label>
+                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-item-ai-tts-speed" value="1.0" checked><span>1.0 — Normal</span></label>
+                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-item-ai-tts-speed" value="1.1"><span>1.1 — Faster</span></label>
+                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-item-ai-tts-speed" value="1.2"><span>1.2 — Very fast</span></label>
+                                        </div>
+                                    </fieldset>
+                                    <label class="bc-field">
+                                        <span>Filename</span>
+                                        <input type="text" id="bc-item-ai-filename">
+                                    </label>
+                                    <label class="bc-field bc-field-full bc-field-auto-ai-check bc-hidden" id="bc-item-auto-ai-wrap-ai">
+                                        <input type="checkbox" id="bc-item-auto-create-ai-ai">
+                                        <span>Create AI Content automatically</span>
+                                    </label>
+                                    <div class="bc-inline-actions bc-field bc-field-full">
+                                        <button type="button" class="scan-btn" id="bc-item-ai-scrape-websites">Scrape Websites</button>
+                                        <button type="button" class="scan-btn" id="bc-item-send-prompt">Send Prompt</button>
+                                        <button type="button" class="scan-btn" id="bc-item-create-audio">Create Audio</button>
+                                        <button type="button" class="scan-btn" id="bc-item-listen">Listen</button>
+                                    </div>
+                                </div>
+                                <div class="bc-form-grid bc-hidden" id="bc-item-content-fields">
+                                    <label class="bc-field bc-field-full">
+                                        <span>Host Script</span>
+                                        <textarea id="bc-item-content-script" rows="6"></textarea>
+                                    </label>
+                                    <label class="bc-field">
+                                        <span>Voice-ID</span>
+                                        <input type="text" id="bc-item-content-voice-id">
+                                    </label>
+                                    <fieldset class="bc-field bc-field-full" style="border:0;padding:0;margin:0">
+                                        <legend class="bc-field-label-span" style="padding:0;margin-bottom:8px;display:block;font-weight:inherit">Speech tempo</legend>
+                                        <div class="bc-inline-actions" style="flex-wrap:wrap;gap:8px">
+                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-item-content-tts-speed" value="0.7"><span>0.7 — Significantly slower</span></label>
+                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-item-content-tts-speed" value="0.8"><span>0.8 — Slightly slower</span></label>
+                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-item-content-tts-speed" value="1.0" checked><span>1.0 — Normal</span></label>
+                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-item-content-tts-speed" value="1.1"><span>1.1 — Faster</span></label>
+                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-item-content-tts-speed" value="1.2"><span>1.2 — Very fast</span></label>
+                                        </div>
+                                    </fieldset>
+                                    <label class="bc-field">
+                                        <span>Filename</span>
+                                        <input type="text" id="bc-item-content-filename">
+                                    </label>
+                                    <label class="bc-field bc-field-full bc-field-auto-ai-check bc-hidden" id="bc-item-auto-ai-wrap-co">
+                                        <input type="checkbox" id="bc-item-auto-create-ai-co">
+                                        <span>Create AI Content automatically</span>
+                                    </label>
+                                    <div class="bc-inline-actions bc-field bc-field-full">
+                                        <button type="button" class="scan-btn" id="bc-item-content-create-audio">Create Audio</button>
+                                        <button type="button" class="scan-btn" id="bc-item-content-listen">Listen</button>
+                                    </div>
+                                </div>
+                                <div class="bc-combination-editor bc-hidden" id="bc-combination-editor">
+                                    <div class="bc-combination-shell">
+                                        <div class="bc-combination-list-pane">
+                                            <div class="bc-section-head bc-combination-head">
+                                                <div>
+                                                    <p class="bc-eyebrow">Combination Element</p>
+                                                    <h4>Items</h4>
+                                                </div>
+                                                <div class="bc-head-new-actions">
+                                                    <button type="button" class="scan-btn" id="bc-combination-new">New Item</button>
+                                                </div>
+                                            </div>
+                                            <div class="bc-combination-list-scroll">
+                                                <div class="bc-simple-list bc-combination-list" id="bc-combination-list"></div>
+                                            </div>
+                                        </div>
+                                        <div class="bc-combination-form-pane">
+                                            <div class="bc-form-grid bc-combination-grid">
+                                                <label class="bc-field">
+                                                    <span>Name</span>
+                                                    <input type="text" id="bc-combination-name">
+                                                </label>
+                                                <label class="bc-field">
+                                                    <span>Type</span>
+                                                    <select id="bc-combination-type"></select>
+                                                </label>
+                                                <label class="bc-field bc-hidden" id="bc-combination-music-type-field">
+                                                    <span>Music Type</span>
+                                                    <select id="bc-combination-music-type"></select>
+                                                </label>
+                                                <label class="bc-field bc-hidden" id="bc-combination-music-category-field">
+                                                    <span>Music Category</span>
+                                                    <select id="bc-combination-music-category"></select>
+                                                </label>
+                                                <label class="bc-field bc-hidden" id="bc-combination-file-field">
+                                                    <span>MP3 File</span>
+                                                    <input type="text" id="bc-combination-file-path" readonly>
+                                                    <div class="bc-inline-actions">
+                                                        <button type="button" class="scan-btn" id="bc-combination-file-select">Select File</button>
+                                                        <button type="button" class="scan-btn scan-btn-stop" id="bc-combination-file-clear">Clear</button>
+                                                    </div>
+                                                </label>
+                                                <label class="bc-field bc-hidden" id="bc-combination-pause-field">
+                                                    <span>Pause (seconds)</span>
+                                                    <input type="number" id="bc-combination-pause-seconds" min="0" step="0.1" placeholder="e.g. 2.5" autocomplete="off">
+                                                </label>
+                                                <div class="bc-form-grid bc-field-full bc-hidden" id="bc-combination-ai-fields">
+                                                    <fieldset class="bc-field bc-field-full" style="border:0;padding:0;margin:0">
+                                                        <legend class="bc-field-label-span" style="padding:0;margin-bottom:8px;display:block;font-weight:inherit">AI provider</legend>
+                                                        <div class="bc-inline-actions">
+                                                            <label class="bc-check-card" style="gap:8px;margin-right:12px;">
+                                                                <input type="radio" name="bc-combination-ai-provider" value="chatgpt" checked>
+                                                                <span>ChatGPT</span>
+                                                            </label>
+                                                            <label class="bc-check-card" style="gap:8px;">
+                                                                <input type="radio" name="bc-combination-ai-provider" value="deepseek">
+                                                                <span>DeepSeek</span>
+                                                            </label>
+                                                        </div>
+                                                    </fieldset>
+                                                    <label class="bc-field bc-field-full">
+                                                        <span>URL 1</span>
+                                                        <input type="url" id="bc-combination-ai-scrape-url-1" placeholder="https://..." autocomplete="off">
+                                                    </label>
+                                                    <label class="bc-field bc-field-full">
+                                                        <span>Scraped plain text 1</span>
+                                                        <textarea id="bc-combination-ai-scrape-text-1" rows="5" placeholder="Filled by Scrape Websites; you can edit."></textarea>
+                                                    </label>
+                                                    <label class="bc-field bc-field-full">
+                                                        <span>URL 2</span>
+                                                        <input type="url" id="bc-combination-ai-scrape-url-2" placeholder="https://..." autocomplete="off">
+                                                    </label>
+                                                    <label class="bc-field bc-field-full">
+                                                        <span>Scraped plain text 2</span>
+                                                        <textarea id="bc-combination-ai-scrape-text-2" rows="5" placeholder="Filled by Scrape Websites; you can edit."></textarea>
+                                                    </label>
+                                                    <label class="bc-field bc-field-full">
+                                                        <span>URL 3</span>
+                                                        <input type="url" id="bc-combination-ai-scrape-url-3" placeholder="https://..." autocomplete="off">
+                                                    </label>
+                                                    <label class="bc-field bc-field-full">
+                                                        <span>Scraped plain text 3</span>
+                                                        <textarea id="bc-combination-ai-scrape-text-3" rows="5" placeholder="Filled by Scrape Websites; you can edit."></textarea>
+                                                    </label>
+                                                    <label class="bc-field bc-field-full">
+                                                        <span>Prompt</span>
+                                                        <textarea id="bc-combination-ai-prompt" rows="5"></textarea>
+                                                    </label>
+                                                    <label class="bc-field bc-field-full">
+                                                        <span>Prompt Result</span>
+                                                        <textarea id="bc-combination-ai-prompt-result" rows="5"></textarea>
+                                                    </label>
+                                                    <fieldset class="bc-field bc-field-full" style="border:0;padding:0;margin:0">
+                                                        <legend class="bc-field-label-span" style="padding:0;margin-bottom:8px;display:block;font-weight:inherit">Speech tempo</legend>
+                                                        <div class="bc-inline-actions" style="flex-wrap:wrap;gap:8px">
+                                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-combination-ai-tts-speed" value="0.7"><span>0.7 — Significantly slower</span></label>
+                                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-combination-ai-tts-speed" value="0.8"><span>0.8 — Slightly slower</span></label>
+                                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-combination-ai-tts-speed" value="1.0" checked><span>1.0 — Normal</span></label>
+                                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-combination-ai-tts-speed" value="1.1"><span>1.1 — Faster</span></label>
+                                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-combination-ai-tts-speed" value="1.2"><span>1.2 — Very fast</span></label>
+                                                        </div>
+                                                    </fieldset>
+                                                    <label class="bc-field">
+                                                        <span>Filename</span>
+                                                        <input type="text" id="bc-combination-ai-filename">
+                                                    </label>
+                                                    <div class="bc-inline-actions bc-field bc-field-full">
+                                                        <button type="button" class="scan-btn" id="bc-combination-ai-scrape-websites">Scrape Websites</button>
+                                                        <button type="button" class="scan-btn" id="bc-combination-send-prompt">Send Prompt</button>
+                                                        <button type="button" class="scan-btn" id="bc-combination-create-audio">Create Audio</button>
+                                                        <button type="button" class="scan-btn" id="bc-combination-listen">Listen</button>
+                                                    </div>
+                                                </div>
+                                                <div class="bc-form-grid bc-field-full bc-hidden" id="bc-combination-content-fields">
+                                                    <label class="bc-field bc-field-full">
+                                                        <span>Host Script</span>
+                                                        <textarea id="bc-combination-content-script" rows="5"></textarea>
+                                                    </label>
+                                                    <fieldset class="bc-field bc-field-full" style="border:0;padding:0;margin:0">
+                                                        <legend class="bc-field-label-span" style="padding:0;margin-bottom:8px;display:block;font-weight:inherit">Speech tempo</legend>
+                                                        <div class="bc-inline-actions" style="flex-wrap:wrap;gap:8px">
+                                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-combination-content-tts-speed" value="0.7"><span>0.7 — Significantly slower</span></label>
+                                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-combination-content-tts-speed" value="0.8"><span>0.8 — Slightly slower</span></label>
+                                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-combination-content-tts-speed" value="1.0" checked><span>1.0 — Normal</span></label>
+                                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-combination-content-tts-speed" value="1.1"><span>1.1 — Faster</span></label>
+                                                            <label class="bc-check-card" style="gap:8px;"><input type="radio" name="bc-combination-content-tts-speed" value="1.2"><span>1.2 — Very fast</span></label>
+                                                        </div>
+                                                    </fieldset>
+                                                    <label class="bc-field">
+                                                        <span>Filename</span>
+                                                        <input type="text" id="bc-combination-content-filename">
+                                                    </label>
+                                                    <div class="bc-inline-actions bc-field bc-field-full">
+                                                        <button type="button" class="scan-btn" id="bc-combination-content-create-audio">Create Audio</button>
+                                                        <button type="button" class="scan-btn" id="bc-combination-content-listen">Listen</button>
+                                                    </div>
+                                                </div>
+                                                <div class="bc-field bc-field-full">
+                                                    <span>Fade out 2 next</span>
+                                                    <div class="bc-radio-row" id="bc-combination-fade-next">
+                                                        <label class="bc-radio-card"><input type="radio" name="bc-combination-fade-next" value="None" checked><span>None</span></label>
+                                                        <label class="bc-radio-card"><input type="radio" name="bc-combination-fade-next" value="Fast"><span>Fast</span></label>
+                                                        <label class="bc-radio-card"><input type="radio" name="bc-combination-fade-next" value="Slow"><span>Slow</span></label>
+                                                    </div>
+                                                </div>
+                                                <label class="bc-check-card bc-field-full" for="bc-combination-is-bed">
+                                                    <input type="checkbox" id="bc-combination-is-bed">
+                                                    <span>This is a Music Bed</span>
+                                                </label>
+                                                <div class="bc-form-grid bc-combination-subgrid bc-hidden" id="bc-combination-is-bed-fields">
+                                                    <label class="bc-field">
+                                                        <span>Start next item at second</span>
+                                                        <input type="number" id="bc-combination-bed-next-start" min="0" step="0.01">
+                                                    </label>
+                                                    <label class="bc-field">
+                                                        <span>Reduce current bed to max. - x dB</span>
+                                                        <input type="number" id="bc-combination-bed-duck-db" min="0" max="60" step="0.1">
+                                                    </label>
+                                                    <label class="bc-field">
+                                                        <span>Start fade y seconds before next item</span>
+                                                        <input type="number" id="bc-combination-bed-fade-lead" min="0" step="0.01">
+                                                    </label>
+                                                </div>
+                                                <label class="bc-check-card bc-field-full" for="bc-combination-has-running-bed">
+                                                    <input type="checkbox" id="bc-combination-has-running-bed">
+                                                    <span>A Music Bed is running with this item</span>
+                                                </label>
+                                                <div class="bc-form-grid bc-combination-subgrid bc-hidden" id="bc-combination-running-bed-fields">
+                                                    <label class="bc-field">
+                                                        <span>Start next item x seconds before this item ends</span>
+                                                        <input type="number" id="bc-combination-running-bed-next-start" min="0" step="0.01">
+                                                    </label>
+                                                    <div class="bc-field">
+                                                        <span>Crossfade to next item</span>
+                                                        <div class="bc-radio-row" id="bc-combination-running-bed-fade">
+                                                            <label class="bc-radio-card"><input type="radio" name="bc-combination-running-bed-fade" value="None" checked><span>None</span></label>
+                                                            <label class="bc-radio-card"><input type="radio" name="bc-combination-running-bed-fade" value="Fast"><span>Fast</span></label>
+                                                            <label class="bc-radio-card"><input type="radio" name="bc-combination-running-bed-fade" value="Slow"><span>Slow</span></label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="bc-inline-actions">
+                                                <button type="button" class="scan-btn" id="bc-combination-save">Save</button>
+                                                <button type="button" class="scan-btn" id="bc-combination-edit">Edit</button>
+                                                <button type="button" class="scan-btn scan-btn-stop" id="bc-combination-delete">Delete</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bc-inline-actions">
+                                    <button class="scan-btn" id="bc-item-save">Save</button>
+                                    <button class="scan-btn bc-hidden" id="bc-item-test">Test</button>
+                                    <button class="scan-btn" id="bc-item-edit">Edit</button>
+                                    <button class="scan-btn" id="bc-item-copy">Copy</button>
+                                    <button class="scan-btn scan-btn-stop" id="bc-item-delete">Delete</button>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            <div id="bc-list-overlay" class="bc-sub-overlay" aria-hidden="true" hidden>
+                <div class="bc-sub-content">
+                    <div class="overlay-header">
+                        <div>
+                            <p class="bc-kicker">Manage Configuration</p>
+                            <h3 id="bc-list-title">List</h3>
+                        </div>
+                        <button class="overlay-close" id="bc-list-close" aria-label="Close">×</button>
+                    </div>
+                    <div class="bc-simple-config">
+                        <div class="bc-simple-list" id="bc-list-items"></div>
+                        <div class="bc-simple-editor">
+                            <label class="bc-field">
+                                <span>Value</span>
+                                <input type="text" id="bc-list-input" placeholder="New value">
+                            </label>
+                            <div class="bc-inline-actions">
+                                <button class="scan-btn" id="bc-list-add">Add</button>
+                                <button class="scan-btn" id="bc-list-save">Save</button>
+                                <button class="scan-btn scan-btn-stop" id="bc-list-delete">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="bc-file-overlay" class="bc-sub-overlay" aria-hidden="true" hidden>
+                <div class="bc-sub-content">
+                    <div class="overlay-header">
+                        <div>
+                            <p class="bc-kicker">Select MP3 File</p>
+                            <h3>Available Audio Files</h3>
+                        </div>
+                        <button class="overlay-close" id="bc-file-close" aria-label="Close">×</button>
+                    </div>
+                    <div class="search-container bc-file-searchbar">
+                        <div class="search-input-wrapper">
+                            <input type="text" class="search-input" id="bc-file-search" placeholder="Search in audio/files...">
+                            <span class="search-icon">🔍</span>
+                        </div>
+                        <button class="search-reset-btn" id="bc-file-search-reset" title="Reset search">Reset</button>
+                    </div>
+                    <div class="bc-file-list-wrap">
+                        <div class="bc-simple-list bc-file-list" id="bc-file-list"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="bc-item-copy-overlay" class="bc-sub-overlay" aria-hidden="true" hidden>
+                <div class="bc-sub-content">
+                    <div class="overlay-header">
+                        <div>
+                            <p class="bc-kicker">Copy Clock Item</p>
+                            <h3>Copy to another clock</h3>
+                        </div>
+                        <button class="overlay-close" id="bc-item-copy-close" aria-label="Close">×</button>
+                    </div>
+                    <div class="bc-simple-config">
+                        <div class="bc-simple-editor">
+                            <label class="bc-field">
+                                <span>Target broadcast clock</span>
+                                <select id="bc-item-copy-clock"></select>
+                            </label>
+                            <div class="bc-inline-actions">
+                                <button class="scan-btn" id="bc-item-copy-ok">OK</button>
+                                <button class="scan-btn scan-btn-stop" id="bc-item-copy-cancel">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="bc-import-overlay" class="bc-sub-overlay" aria-hidden="true" hidden>
+                <div class="bc-sub-content">
+                    <div class="overlay-header">
+                        <div>
+                            <p class="bc-kicker">Import Broadcast Clock</p>
+                            <h3>Import Clock</h3>
+                        </div>
+                        <button class="overlay-close" id="bc-import-close" aria-label="Close">×</button>
+                    </div>
+                    <div class="bc-simple-config">
+                        <div class="bc-simple-editor">
+                            <label class="bc-field">
+                                <span>Name</span>
+                                <input type="text" id="bc-import-name">
+                            </label>
+                            <label class="bc-field">
+                                <span>Hour</span>
+                                <select id="bc-import-hour"></select>
+                            </label>
+                            <label class="bc-field">
+                                <span>Date</span>
+                                <input type="date" id="bc-import-date">
+                            </label>
+                            <label class="bc-field">
+                                <span>Type</span>
+                                <select id="bc-import-type"></select>
+                            </label>
+                            <div class="bc-inline-actions">
+                                <button class="scan-btn" id="bc-import-ok">Save</button>
+                                <button class="scan-btn scan-btn-stop" id="bc-import-cancel">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="bc-copy-overlay" class="bc-sub-overlay" aria-hidden="true" hidden>
+                <div class="bc-sub-content">
+                    <div class="overlay-header">
+                        <div>
+                            <p class="bc-kicker">Copy Broadcast Clock</p>
+                            <h3>Copy Clock</h3>
+                        </div>
+                        <button class="overlay-close" id="bc-copy-close" aria-label="Close">×</button>
+                    </div>
+                    <div class="bc-simple-config">
+                        <div class="bc-simple-editor">
+                            <label class="bc-field">
+                                <span>Name</span>
+                                <input type="text" id="bc-copy-name">
+                            </label>
+                            <label class="bc-field">
+                                <span>Hour</span>
+                                <select id="bc-copy-hour"></select>
+                            </label>
+                            <label class="bc-field">
+                                <span>Date</span>
+                                <input type="date" id="bc-copy-date">
+                            </label>
+                            <div class="bc-inline-actions">
+                                <button class="scan-btn" id="bc-copy-ok">OK</button>
+                                <button class="scan-btn scan-btn-stop" id="bc-copy-cancel">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js?v=bc214"></script>
+</body>
+</html>
